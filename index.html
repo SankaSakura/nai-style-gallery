@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f6f6f1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self'; connect-src 'self'; img-src 'self' blob:; style-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'">
+<title>画风图鉴</title>
+<link rel="icon" href="./mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./mark.svg">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="stylesheet" href="./gallery.css">
+<link rel="stylesheet" href="./reading.css">
+<script src="./entry.js"></script>
+<script type="module" src="./app.js"></script>
+</head>
+<body>
+<main id="gate" class="gate">
+  <article class="entrance">
+    <div class="landscape"><img src="./front.svg" alt=""><span>画风图鉴</span></div>
+    <section class="login">
+      <div class="sign"><img src="./mark.svg" width="33" height="33" alt="">NAI 5　/　STYLE ATLAS</div>
+      <h1>画风图鉴</h1>
+      <p class="hint" id="gateHint">用手机相机扫私人二维码，或粘贴解锁码。</p>
+      <form id="access" autocomplete="off">
+        <label class="field">解锁码
+        <input aria-describedby="notice" type="password" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" id="secret" placeholder="粘贴解锁码或私人链接" required></label>
+        <label class="check remember"><input type="checkbox" id="remember" checked>在这台设备上记住我</label>
+        <button type="submit" id="enter" class="accent wide" disabled>打开图鉴</button>
+      </form>
+      <p role="status" id="notice">正在打开…</p>
+      <noscript>请在已开启 JavaScript 的浏览器中打开图鉴。</noscript>
+    </section>
+  </article>
+</main>
+<div id="library" hidden>
+  <header class="mast wrap">
+    <button class="brand bare" data-action="home" aria-label="回到全部图卡"><img src="./mark.svg" width="38" height="38" alt=""><span>画风图鉴</span><b>NAI 5</b></button>
+    <div class="row">
+      <button data-action="favorites" class="iconButton" aria-label="我的收藏" aria-pressed="false" id="faves"><span data-icon="bookmark"></span><span>收藏</span></button>
+      <button class="round" data-action="options" aria-label="离线保存与设备设置" title="离线保存与设备设置" data-icon="menu"></button>
+    </div>
+  </header>
+  <section class="tools" id="tools" aria-label="检索图鉴">
+    <div class="wrap findbar">
+      <label class="query"><span data-icon="search"></span><input id="q" type="search" inputmode="search" enterkeyhint="search" placeholder="搜画师、画风、编号或 Tag" aria-label="搜索图鉴" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+      <button data-action="filters" id="filterBtn" class="iconButton"><span data-icon="tuning"></span><span>筛选</span><b id="fc" hidden></b></button>
+    </div>
+  </section>
+  <main class="wrap results">
+    <div id="pills" class="hscroll" aria-label="快捷筛选"></div>
+    <div id="applied" class="chips"></div>
+    <div id="groupnote" class="callout" hidden></div>
+    <div class="metarow"><div id="stats" role="status"></div><button id="density" class="bare" data-action="density"></button></div>
+    <div id="grid" class="grid"></div>
+    <div id="notes"></div>
+    <div class="endline" id="endline"></div>
+  </main>
+  <div id="tray" hidden></div>
+  <button class="round" id="goUp" data-action="top" aria-label="回到顶部" data-icon="up" hidden></button>
+</div>
+<dialog class="sheet" id="filters" aria-labelledby="filterTitle">
+  <form method="dialog" id="filterForm">
+    <div class="bar"><h2 id="filterTitle">筛选</h2><button type="button" class="round" data-action="cancel" data-icon="close" aria-label="取消筛选"></button></div>
+    <div class="padding">
+      <label class="field">在这些内容里搜索
+        <select name="scope">
+          <option value="normal">画风、作者与说明</option>
+          <option value="style">正向画风</option>
+          <option value="minus">正向中的负权重</option>
+          <option value="uc">负面 UC</option>
+          <option value="all">全部，含角色和参数</option>
+        </select>
+      </label>
+      <p class="mini">用逗号组合关键词。空格和下划线可以互换。</p>
+      <div class="fields">
+        <label class="field">来源<select name="section"></select></label>
+        <label class="field">作者<select name="author"></select></label>
+        <label class="field">画法<select name="lens"></select></label>
+        <label class="field">图文关系<select name="pair"></select></label>
+      </div>
+      <label class="field">对照专题<select name="collection"></select></label>
+      <div class="checks">
+        <label class="check"><input type="checkbox" name="strict">仅 V5</label>
+        <label class="check"><input type="checkbox" name="strings">有画风串</label>
+        <label class="check"><input type="checkbox" name="meta">有图内参数</label>
+        <label class="check"><input type="checkbox" name="multi">组内对照</label>
+      </div>
+    </div>
+    <div class="bottom row"><button type="button" data-action="defaultFilters">重置筛选</button><button type="submit" class="accent grow">查看结果</button></div>
+  </form>
+</dialog>
+<dialog class="sheet" id="options" aria-labelledby="optionsTitle">
+  <div class="bar"><h2 id="optionsTitle">我的图鉴</h2><button class="round" data-action="cancel" data-icon="close" aria-label="关闭设置"></button></div>
+  <div class="padding preferences">
+    <div><p id="snapshot" class="muted"></p><p>收藏只保存在当前浏览器。常用这台手机时，可以把图鉴添加到主屏幕。</p></div>
+    <div><h3>离线阅读</h3>
+      <p id="offlineDesc"></p>
+      <progress id="progress" max="1" value="0" hidden></progress><p id="offlineStatus" role="status"></p>
+      <div class="row"><button id="offline" class="accent grow" data-action="offline">离线保存</button><button id="cancelOffline" data-action="cancelOffline" hidden>暂停</button></div>
+    </div>
+    <div><h3>设备与隐私</h3>
+      <label class="check"><input id="hideSensitive" type="checkbox" checked>遮住含成熟题材的例图</label>
+      <p id="deviceState"></p>
+      <button data-action="forget" class="iconButton"><span data-icon="lock"></span>锁定并忘记解锁码</button>
+      <p class="mini">再次打开需要私人二维码或解锁码。请妥善保管两者。</p>
+    </div>
+    <div><h3>来源与使用</h3><p>点进图卡可查作者和原帖。请遵守作者标注的使用范围，勿转发个人图鉴。访问 Discord 原帖需要相应权限。</p></div>
+  </div>
+</dialog>
+<dialog id="reader" aria-labelledby="readerTitle">
+  <div class="bar readerBar"><button class="round" data-action="closeReader" aria-label="返回图鉴" data-icon="back"></button><h2 id="readerTitle"></h2><div class="row" id="steps"><button class="round" data-action="older" aria-label="上一组" data-icon="left"></button><button class="round" data-action="newer" aria-label="下一组" data-icon="right"></button></div></div>
+  <div id="reading"></div>
+</dialog>
+<dialog id="zoom" aria-label="放大例图">
+  <div class="bar"><button class="round" data-action="closeZoom" aria-label="退出大图" data-icon="close"></button><b id="zoomTitle"></b><button class="round" data-action="zoomSize" data-icon="expand" aria-label="切换原尺寸"></button></div>
+  <div id="zoomPic"></div>
+  <div id="zoomNav"><button class="round" data-action="lastImage" data-icon="left" aria-label="上一张"></button><span id="zoomCount"></span><button class="round" data-action="nextImage" data-icon="right" aria-label="下一张"></button></div>
+</dialog>
+<dialog class="sheet" id="manual" aria-label="手动复制">
+ <div class="bar"><h2>长按选中文字复制</h2><button class="round" data-action="cancel" data-icon="close" aria-label="关闭" ></button></div>
+ <div class="padding"><textarea aria-label="要复制的内容" readonly rows="8"></textarea></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>

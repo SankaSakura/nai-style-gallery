@@ -1,0 +1,12 @@
+{
+  "id": "./",
+  "name": "画风图鉴",
+  "short_name": "画风图鉴",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#f6f6f1",
+  "background_color": "#f6f6f1",
+  "lang": "zh-Hans",
+  "icons": [{"src":"mark.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+}
