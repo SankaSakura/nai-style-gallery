@@ -1,6 +1,7 @@
 const directory = 'data/01/'
 const dbName = 'nai-style-gallery.key.v1'
 const cacheName = 'nai-style-gallery.encrypted.01'
+const catalogName = 'forum02.bin'
 const originPath = name => new URL(directory + name, import.meta.url).href
 const contexts = new TextEncoder()
 let cacheTask
@@ -64,7 +65,7 @@ export async function openLibrary(input) {
     key=await crypto.subtle.importKey('raw',bytes,{name:'AES-GCM'},false,['decrypt'])
     bytes.fill(0)
   }
-  const plain=await decrypt(key,'index.bin')
+  const plain=await decrypt(key,catalogName)
   const catalog=JSON.parse(new TextDecoder().decode(plain))
   unlockedKey=key
   return {key,catalog}
@@ -156,7 +157,7 @@ export async function download(catalog,signal,onChange) {
   if(!await storage())throw Error('storage')
   const supported=await Promise.race([shell,new Promise(resolve=>setTimeout(()=>resolve(null),16000))])
   if(!supported)throw Error('shell')
-  const names=['index.bin',...[...'ta'].flatMap(prefix=>catalog.media.map(key=>prefix+key+'.bin'))]
+  const names=[catalogName,...[...'ta'].flatMap(prefix=>catalog.media.map(key=>prefix+key+'.bin'))]
   let index=0,done=0
   onChange(done,names.length)
   async function run(){

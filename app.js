@@ -62,9 +62,7 @@ function start(catalog) {
   const {rows,leads,sets,titles,dimensions,collections=[]}=catalog
   $('#directories').innerHTML=collections.map(collection=>{
     const links=collection.items.map(site=>{
-      const samples=site.links?.map(([title,url])=>tagLink(url,title)).join('')||''
-      return '<div class="destination"><div class="siteName">'+tagLink(site.url,site.name)+'</div><p>'+esc(site.note)+'</p>'+
-        (samples?'<div class="samples">'+samples+'</div>':'')+'</div>'
+      return '<div class="destination"><div class="siteName">'+tagLink(site.url,site.name)+'</div><p>'+esc(site.note)+'</p></div>'
     }).join('')
     return '<section class="directory"><h3>'+esc(collection.name)+'</h3>'+links+'</section>'
   }).join('')
@@ -72,10 +70,10 @@ function start(catalog) {
   const indices=new Map(rows.map(r=>[r.id,searchIndex(r)]))
   const group=r=>(r.series||[r.id]).map(id=>byId.get(id)).filter(Boolean)
   const ranked=[...new Set([...leads.map(k=>byId.get(k)).filter(Boolean),...rows])]
-  const faves=new Set(readPref('stars',[])), shown=new Set()
+  const faves=new Set(readPref('stars',[]).filter(id=>byId.has(id))), shown=new Set()
   const input=$('#q'), grid=$('#grid'),notes=$('#notes'),form=$('#filterForm'),fields=form.elements
-  const basic=()=>({section:'',author:'',lens:'',pair:'',scope:'normal',collection:'',strict:false,strings:false,meta:false,multi:false})
-  const filterLabels={section:'来源',author:'作者',lens:'画法',pair:'图文关系',scope:'搜索',collection:'专题',strict:'仅 V5',strings:'有画风串',meta:'有图内参数',multi:'组内对照'}
+  const basic=()=>({kind:'',author:'',lens:'',pair:'',scope:'normal',collection:'',strict:false,strings:false,meta:false,multi:false})
+  const filterLabels={kind:'配方类型',author:'作者',lens:'画法',pair:'图文关系',scope:'搜索',collection:'专题',strict:'仅 V5',strings:'有画风串',meta:'有图内参数',multi:'组内对照'}
   let f=basic(),onlyNotes=false,starred=false,hide=readPref('veil',true),dense=readPref('dense',false)
   let deck=[],matches=[],text=[],pick=[],reader,offlineTask=null
   const masked=(r,p)=>hide&&(r.sensitive||p?.sensitive)&&!shown.has(r.id)
@@ -134,7 +132,7 @@ function start(catalog) {
   function draw() {
     const tokens=input.value.split(/[,，]/).map(norm).filter(Boolean)
     const pool=f.collection?sets[+f.collection].list.map(k=>byId.get(k)).filter(Boolean):ranked
-    matches=pool.filter(r=>(!starred||faves.has(r.id))&&(!f.section||f.section===r.section)&&(!f.author||f.author===r.author)
+    matches=pool.filter(r=>(!starred||faves.has(r.id))&&(!f.kind||r.kind===f.kind)&&(!f.author||f.author===r.author)
       &&(!f.lens||r.lenses.includes(f.lens))&&(!f.pair||f.pair===r.association)
       &&(!f.meta||r.metaCount>0)&&(!f.multi||r.series||r.comparePics)&&(!f.strings||r.style)&&(!f.strict||/^V5/i.test(r.model))
       &&tokens.every(t=>indices.get(r.id)[f.scope].includes(t)||t===r.id.toLowerCase()||(f.scope==='normal'&&norm(mainTitle(r)).includes(t))))
@@ -172,16 +170,12 @@ function start(catalog) {
     const values=Array.from(new Set(items.filter(Boolean)))
     field.replaceChildren(new Option('全部',''),...values.map(v=>new Option(v,v)))
   }
-  function authors(scope){
-    options(fields.author,rows.filter(r=>!scope||r.section===scope).map(r=>r.author))
-  }
-  options(fields.section,rows.map(r=>r.section))
+  options(fields.kind,rows.map(r=>r.kind))
+  options(fields.author,rows.map(r=>r.author))
   options(fields.lens,rows.flatMap(r=>r.lenses))
   options(fields.pair,rows.map(r=>r.association))
   fields.collection.replaceChildren(new Option('全部专题',''),...sets.map((x,i)=>new Option(x.name,String(i))))
-  fields.section.onchange=()=>authors(fields.section.value)
   function populate(o){
-    authors(o.section)
     for(const [name,value] of Object.entries(o)){
       if(typeof value==='boolean')fields[name].checked=value
       else fields[name].value=value
@@ -242,7 +236,8 @@ function start(catalog) {
   input.onkeydown=e=>{if(e.key==='Enter')input.blur()}
   $('#hideSensitive').checked=hide
   $('#hideSensitive').onchange=e=>{hide=e.target.checked;shown.clear();writePref('veil',hide);draw()}
-  $('#snapshot').textContent=rows.length+' 条记录 · '+rows.reduce((s,r)=>s+r.album.length,0)+' 张例图 · '+catalog.date
+  const total=catalog.summary
+  $('#snapshot').textContent=total?'类脑 · '+total.threads+' 个主题 · '+total.records+' 条记录 · '+total.local+' 张例图。按原文去重有 '+total.v5Styles+' 段 V5 画风词，其中 '+total.v5Singles+' 段为单画师标签，'+total.v5Pictured+' 段有对应例图。':'类脑 · '+rows.length+' 条记录'
   $('#deviceState').textContent=persisted?'已在这个浏览器上记住解锁码。':'解锁码未保存，刷新后需要重新解锁。'
   $('#offlineDesc').textContent='约 '+Math.ceil(catalog.mediaBytes/1048576+1)+' MB，含全部图卡、例图、文字和参数。下载期间请保持页面打开。'
   async function offline(){

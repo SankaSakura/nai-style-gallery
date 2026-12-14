@@ -76,9 +76,10 @@ export function createReader(ctx) {
     const t=requested[0],r=t.r,manual=requested.length>1
     const members=manual?[...new Set(requested.map(x=>x.r))]:ctx.group(r)
     const firsts=members.filter(k=>k!==r).map(x=>item(x))
-    const pool=unique([...requested,...firsts,...members.flatMap(allPics)])
+    const variants=unique([...firsts,...members.flatMap(allPics)])
+    const pool=unique([...requested,...variants.filter(x=>x.p),...variants.filter(x=>!x.p)])
     const paired=manual||(!hash.startsWith('one-')&&(r.series||r.comparePics))
-    return {hash,r,manual,pool,shown:manual?requested:pool.slice(0,paired?2:1),focus:0,tab:'style'}
+    return {hash,r,manual,pool,shown:manual?requested:pool.slice(0,paired&&(!t.p||pool[1]?.p)?2:1),focus:0,tab:'style'}
   }
   function siblings(){
     const list=ctx.deck()
