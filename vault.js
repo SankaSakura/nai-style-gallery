@@ -1,7 +1,7 @@
 const directory = 'data/01/'
 const dbName = 'nai-style-gallery.key.v1'
 const cacheName = 'nai-style-gallery.encrypted.01'
-const catalogName = 'forum02.bin'
+const catalogName = 'forum03.bin'
 const originPath = name => new URL(directory + name, import.meta.url).href
 const contexts = new TextEncoder()
 let cacheTask
