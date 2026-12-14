@@ -1,4 +1,4 @@
-import {$,$$,esc,norm,join,press,icon,iconBtn,pic,toast,copy,readPref,writePref} from './common.js'
+import {$,$$,esc,norm,join,press,icon,iconBtn,pic,toast,copy,readPref,writePref,tagLink} from './common.js'
 import {device,openLibrary,forget,hydrate,detach,download,retryPic} from './vault.js'
 import {createReader} from './reader.js'
 
@@ -59,7 +59,15 @@ function searchIndex(r) {
   return {normal:norm(main),style:norm(style),minus:norm(minus.join(' ')),uc:norm(negative),all:norm(join(main,negative,r.base,r.settingsNote,r.imageNote,JSON.stringify(r.chars),JSON.stringify(r.negchars),JSON.stringify(r.settings),JSON.stringify(r.album)))}
 }
 function start(catalog) {
-  const {rows,leads,sets,titles,dimensions}=catalog
+  const {rows,leads,sets,titles,dimensions,collections=[]}=catalog
+  $('#directories').innerHTML=collections.map(collection=>{
+    const links=collection.items.map(site=>{
+      const samples=site.links?.map(([title,url])=>tagLink(url,title)).join('')||''
+      return '<div class="destination"><div class="siteName">'+tagLink(site.url,site.name)+'</div><p>'+esc(site.note)+'</p>'+
+        (samples?'<div class="samples">'+samples+'</div>':'')+'</div>'
+    }).join('')
+    return '<section class="directory"><h3>'+esc(collection.name)+'</h3>'+links+'</section>'
+  }).join('')
   const byId=new Map(rows.map(r=>[r.id,r]))
   const indices=new Map(rows.map(r=>[r.id,searchIndex(r)]))
   const group=r=>(r.series||[r.id]).map(id=>byId.get(id)).filter(Boolean)
@@ -274,6 +282,10 @@ function start(catalog) {
       case 'clearFilters':f=basic();onlyNotes=false;refresh();break
       case 'cancel':b.closest('dialog').close();break
       case 'options':$('#options').showModal();break
+      case 'discover':
+        $('#discoverTitle').focus({preventScroll:true})
+        $('#discover').scrollIntoView({block:'start'})
+        break
       case 'all':onlyNotes=false;f.meta=false;f.multi=false;f.collection='';refresh();break
       case 'meta':case 'multi':onlyNotes=false;f[a]=!f[a];refresh();break
       case 'set':onlyNotes=false;f.collection=f.collection===v?'':v;refresh();break

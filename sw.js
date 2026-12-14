@@ -1,5 +1,5 @@
 // 页面资源与加密数据分开存放。更新页面文件时换用新的编号。
-const cacheName='nai-style-gallery.shell.01'
+const cacheName='nai-style-gallery.shell.02'
 const scope = self.registration.scope
 const shell = ['./','./index.html','./entry.js','./app.js','./common.js','./gallery.css','./reading.css','./vault.js','./reader.js','./mark.svg','./front.svg','./manifest.webmanifest']
 const paths = new Set(shell.map(p=>new URL(p,scope).href))

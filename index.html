@@ -54,10 +54,15 @@
     <div id="pills" class="hscroll" aria-label="快捷筛选"></div>
     <div id="applied" class="chips"></div>
     <div id="groupnote" class="callout" hidden></div>
-    <div class="metarow"><div id="stats" role="status"></div><button id="density" class="bare" data-action="density"></button></div>
+    <div class="metarow"><div id="stats" role="status"></div><div class="row"><button data-action="discover" class="bare outbound">站外图库<span data-icon="down"></span></button><button id="density" class="bare" data-action="density"></button></div></div>
     <div id="grid" class="grid"></div>
     <div id="notes"></div>
     <div class="endline" id="endline"></div>
+    <section id="discover" aria-labelledby="discoverTitle">
+      <h2 id="discoverTitle" tabindex="-1">继续看画风</h2>
+      <p class="mini">点站名打开图集，点下方的例子直达对应画面。站外页面需要联网。</p>
+      <div id="directories"></div>
+    </section>
   </main>
   <div id="tray" hidden></div>
   <button class="round" id="goUp" data-action="top" aria-label="回到顶部" data-icon="up" hidden></button>
